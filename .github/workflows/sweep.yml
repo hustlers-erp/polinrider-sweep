@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]   # a change to this workflow runs the sweep straight away
 permissions:
   contents: read
 concurrency: sweep
@@ -26,4 +28,3 @@ jobs:
           owners: hustlers-erp
           state-repo: hustlers-erp/polinrider-guard-state
           token: ${{ secrets.GUARD_TOKEN }}
-          dry-run: 'true'   # remove this line after reading dry-run-report.md in polinrider-guard-state
