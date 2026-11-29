@@ -1,0 +1,29 @@
+# PolinRider Bot Guard sweep for the hustlers-erp organisation.
+name: sweep
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: sweep
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the token is set
+        id: cfg
+        env:
+          HAS_TOKEN: ${{ secrets.GUARD_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Add the secret GUARD_TOKEN to start the sweep."; fi
+      - uses: divin-d1/polinrider-bot-guard@v0
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          mode: sweep
+          owners: hustlers-erp
+          state-repo: hustlers-erp/polinrider-guard-state
+          token: ${{ secrets.GUARD_TOKEN }}
+          dry-run: 'true'   # remove this line after reading dry-run-report.md in polinrider-guard-state
